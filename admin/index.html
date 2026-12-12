@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel Admin — Cartas Papá Noel | SUPER X</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #0f172a; color: #f8fafc; padding: 24px; }
+    .wrap { max-width: 1000px; margin: 0 auto; }
+    header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #ffc400; padding-bottom: 14px; margin-bottom: 24px;
+    }
+    h1 { color: #ffc400; font-size: 22px; }
+    .login-box {
+      max-width: 380px; margin: 60px auto; background: #1e293b;
+      padding: 28px; border-radius: 16px; border: 1px solid #334155;
+    }
+    input {
+      width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #475569;
+      background: #0f172a; color: #fff; margin-bottom: 12px;
+    }
+    button {
+      padding: 10px 14px; border: none; border-radius: 10px; font-weight: 700; cursor: pointer;
+    }
+    .btn-gold { background: #ffc400; color: #111; width: 100%; padding: 13px; }
+    .card {
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px;
+      padding: 18px 20px; margin-bottom: 16px;
+    }
+    .card-top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; text-transform: uppercase; }
+    .st-enviada { background: #fef08a; color: #854d0e; }
+    .st-armando { background: #cbd5e1; color: #1e293b; }
+    .st-link_enviado { background: #bbf7d0; color: #166534; }
+    ul.items { margin: 10px 0 14px 18px; font-size: 14px; color: #e2e8f0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn-wa { background: #22c55e; color: #fff; text-decoration: none; padding: 10px 14px; border-radius: 10px; font-weight: 700; font-size: 13px; }
+    .btn-copy { background: #38bdf8; color: #0f172a; font-size: 13px; }
+    .btn-done { background: #475569; color: #fff; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Login Admin -->
+    <div class="login-box" id="loginBox">
+      <h2 style="color:#ffc400;margin-bottom:16px;">Admin SUPER X</h2>
+      <form id="loginForm">
+        <input type="email" id="email" placeholder="Correo administrador" required>
+        <input type="password" id="password" placeholder="Contraseña" required>
+        <button type="submit" class="btn-gold">Ingresar</button>
+      </form>
+    </div>
+
+    <!-- Panel de Cartas -->
+    <div id="adminPanel" style="display:none;">
+      <header>
+        <h1>🎅 Cartas a Papá Noel — SUPER X</h1>
+        <button id="btnLogout" style="background:#334155;color:#fff;">Cerrar sesión</button>
+      </header>
+      <div id="listaCartas">Cargando cartas...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, getDocs, doc, updateDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    import { firebaseConfig } from "../scripts/config.js";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById('email').value,
+          document.getElementById('password').value
+        );
+      } catch (err) {
+        alert('Error de acceso: ' + err.message);
+      }
+    };
+
+    document.getElementById('btnLogout').onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('adminPanel').style.display = 'block';
+        cargarCartas();
+      } else {
+        document.getElementById('loginBox').style.display = 'block';
+        document.getElementById('adminPanel').style.display = 'none';
+      }
+    });
+
+    async function cargarCartas() {
+      const q = query(collection(db, 'cartas_navidad'), orderBy('creado_en', 'desc'));
+      const snap = await getDocs(q);
+      const cont = document.getElementById('listaCartas');
+      cont.innerHTML = '';
+
+      if (snap.empty) {
+        cont.innerHTML = '<p>Todavía no hay cartas creadas.</p>';
+        return;
+      }
+
+      snap.forEach(d => {
+        const c = d.data();
+        const id = d.id;
+        const linkTienda = `https://www.superx.com.ar/?superx_carta=${id}`;
+
+        // Formatear teléfono Argentina para wa.me
+        let tel = String(c.whatsapp_adulto || '').replace(/\D/g, '');
+        if (!tel.startsWith('54')) tel = '549' + tel;
+
+        const textoWa = encodeURIComponent(
+          `¡Hola ${c.nombre_adulto}! 🎅✨ Te escribimos de *SUPER X*.\n\n` +
+          `*${c.nombre_nino}* ya envió su Carta a Papá Noel dentro del presupuesto que configuraste ($${Number(c.total_actual).toLocaleString('es-AR')} de $${Number(c.presupuesto_max).toLocaleString('es-AR')}).\n\n` +
+          `Te dejamos el enlace directo con todos los regalos ya cargados en el carrito por si querés completar la compra:\n${linkTienda}`
+        );
+
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-top">
+            <div>
+              <strong>Peque: ${c.nombre_nino}</strong> • Adulto: ${c.nombre_adulto} (WhatsApp: ${c.whatsapp_adulto})
+              <div style="font-size:13px;color:#94a3b8;margin-top:4px;">
+                Total pedido: <strong style="color:#4ade80;">$${Number(c.total_actual).toLocaleString('es-AR')}</strong> / Tope: $${Number(c.presupuesto_max).toLocaleString('es-AR')}
+              </div>
+            </div>
+            <span class="badge st-${c.estado}">${c.estado}</span>
+          </div>
+          ${c.mensaje_nino ? `<p style="font-size:13px;font-style:italic;color:#fde68a;margin-bottom:8px;">"${c.mensaje_nino}"</p>` : ''}
+          <ul class="items">
+            ${(c.items || []).map(i => `<li>${i.titulo} (x${i.cantidad}) — $${Number(i.precio * i.cantidad).toLocaleString('es-AR')}</li>`).join('')}
+          </ul>
+          <div class="actions">
+            <a class="btn-wa" href="https://wa.me/${tel}?text=${textoWa}" target="_blank">📲 Enviar carrito por WhatsApp</a>
+            <button class="btn-copy" data-link="${linkTienda}">Copiar link de carrito</button>
+            <button class="btn-done" data-id="${id}">Marcar como Link Enviado ✓</button>
+          </div>
+        `;
+
+        card.querySelector('.btn-copy').onclick = (e) => {
+          navigator.clipboard.writeText(e.target.dataset.link);
+          e.target.textContent = '¡Copiado! ✓';
+        };
+
+        card.querySelector('.btn-done').onclick = async (e) => {
+          await updateDoc(doc(db, 'cartas_navidad', e.target.dataset.id), { estado: 'link_enviado' });
+          cargarCartas();
+        };
+
+        cont.appendChild(card);
+      });
+    }
+  </script>
+</body>
+</html>

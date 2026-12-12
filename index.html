@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta Mágica a Papá Noel | SUPER X</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b132b;
+      --card: #1c2541;
+      --gold: #ffc400;
+      --red: #d62828;
+      --cream: #fdf8ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #1d2d50 0%, var(--bg) 75%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+    .snow {
+      position: fixed; inset: 0; pointer-events: none;
+      background-image: radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+                        radial-gradient(2px 2px at 80px 120px, rgba(255,255,255,.8), transparent),
+                        radial-gradient(3px 3px at 160px 70px, rgba(255,255,255,.6), transparent);
+      background-size: 200px 200px;
+      animation: fall 12s linear infinite;
+    }
+    @keyframes fall { from { background-position: 0 0; } to { background-position: 0 200px; } }
+    .hero {
+      max-width: 560px;
+      width: 100%;
+      background: rgba(28, 37, 65, 0.92);
+      border: 2px solid rgba(255, 196, 0, 0.35);
+      border-radius: 24px;
+      padding: 40px 30px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.55);
+      position: relative;
+      z-index: 2;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--gold);
+      color: #111;
+      font-weight: 800;
+      font-size: 12px;
+      letter-spacing: 1.5px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Cinzel Decorative', serif;
+      font-size: 32px;
+      line-height: 1.2;
+      color: var(--cream);
+      margin-bottom: 16px;
+    }
+    p {
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+    .steps {
+      text-align: left;
+      background: rgba(11, 19, 43, 0.6);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 28px;
+      font-size: 14px;
+      color: #e2e8f0;
+    }
+    .steps div { margin-bottom: 10px; display: flex; gap: 10px; align-items: flex-start; }
+    .steps div:last-child { margin-bottom: 0; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      background: linear-gradient(135deg, #e63946, #b5171e);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 17px;
+      padding: 16px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 25px rgba(214, 40, 40, 0.45);
+      transition: transform .15s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .footer-note { margin-top: 18px; font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="snow"></div>
+  <main class="hero">
+    <span class="badge">Edición Especial SUPER X</span>
+    <h1>La Carta Mágica a Papá Noel</h1>
+    <p>Prepará en secreto el presupuesto máximo y generá un enlace mágico para que los más chicos elijan sus regalos favoritos sin ver precios.</p>
+    <div class="steps">
+      <div><span>🎅</span><span><strong>1. Configurá la carta:</strong> Definí el límite de presupuesto y tu WhatsApp.</span></div>
+      <div><span>✨</span><span><strong>2. Compartí el enlace mágico:</strong> El peque arma su lista y carga el trineo sin enterarse de los valores.</span></div>
+      <div><span>🎁</span><span><strong>3. Recibí el carrito listo:</strong> Cuando envíe su carta, te mandamos el link por WhatsApp para concretar la compra si querés.</span></div>
+    </div>
+    <a href="./registro/" class="btn">Crear Carta Mágica (Adultos)</a>
+    <div class="footer-note">SUPER X • Santa Fe Capital</div>
+  </main>
+</body>
+</html>

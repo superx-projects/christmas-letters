@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Preparar Carta Mágica | SUPER X</title>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0b132b;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .box {
+      max-width: 480px;
+      width: 100%;
+      background: #1c2541;
+      border: 1px solid rgba(255,196,0,.3);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: 0 20px 50px rgba(0,0,0,.5);
+    }
+    h1 { font-size: 24px; color: #ffc400; margin-bottom: 8px; }
+    p.sub { font-size: 14px; color: #cbd5e1; margin-bottom: 24px; line-height: 1.5; }
+    label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: #e2e8f0; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #fff;
+      font-size: 15px;
+      margin-bottom: 16px;
+      outline: none;
+    }
+    input:focus { border-color: #ffc400; }
+    .hint { font-size: 12px; color: #94a3b8; margin-top: -10px; margin-bottom: 16px; }
+    button {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #ffc400;
+      color: #111;
+      font-weight: 800;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .resultado {
+      display: none;
+      margin-top: 22px;
+      background: #0f172a;
+      border: 1px dashed #ffc400;
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .link-box {
+      background: #1e293b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      word-break: break-all;
+      color: #38bdf8;
+      margin: 10px 0 14px;
+    }
+    .btn-sec {
+      background: #22c55e;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+    .btn-open {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #e63946;
+      color: #fff;
+      padding: 13px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>🎅 Configuración secreta</h1>
+    <p class="sub">Completá estos datos antes de pasarle el celular o la compu al peque. El presupuesto nunca será visible en la carta.</p>
+
+    <form id="formRegistro">
+      <label>Tu nombre (Adulto responsable)</label>
+      <input type="text" id="nombreAdulto" placeholder="Ej: Laura" required>
+
+      <label>Tu WhatsApp (con código de área)</label>
+      <input type="tel" id="whatsappAdulto" placeholder="Ej: 3425123456" required>
+      <div class="hint">Ahí te enviaremos el carrito armado cuando termine su carta.</div>
+
+      <label>Nombre del niño o niña</label>
+      <input type="text" id="nombreNino" placeholder="Ej: Mateo" required>
+
+      <label>Presupuesto máximo ($ ARS)</label>
+      <input type="number" id="presupuestoMax" min="1000" step="100" placeholder="Ej: 45000" required>
+      <div class="hint">El trineo avisará mágicamente si el saco se vuelve demasiado pesado.</div>
+
+      <button type="submit" id="btnCrear">Generar Enlace Mágico ✨</button>
+    </form>
+
+    <div class="resultado" id="panelResultado">
+      <strong style="color:#ffc400;">¡Carta lista para <span id="lblNino"></span>!</strong>
+      <div class="link-box" id="urlGenerada"></div>
+      <button type="button" class="btn-sec" id="btnCopiar">Copiar enlace mágico</button>
+      <a href="#" id="btnAbrirCarta" class="btn-open">Abrir la Carta ahora 🎄</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+	
+	import { firebaseConfig } from "../scripts/config.js";
+
+	const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    function generarHash12() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
+      let res = '';
+      const arr = new Uint8Array(12);
+      crypto.getRandomValues(arr);
+      for (let i = 0; i < 12; i++) res += chars[arr[i] % chars.length];
+      return res;
+    }
+
+    document.getElementById('formRegistro').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('btnCrear');
+      btn.disabled = true;
+      btn.textContent = 'Preparando magia...';
+
+      const nombreAdulto = document.getElementById('nombreAdulto').value.trim();
+      const whatsappAdulto = document.getElementById('whatsappAdulto').value.replace(/\D/g, '');
+      const nombreNino = document.getElementById('nombreNino').value.trim();
+      const presupuestoMax = Number(document.getElementById('presupuestoMax').value);
+
+      const cartaId = generarHash12();
+
+      try {
+        await setDoc(doc(db, 'cartas_navidad', cartaId), {
+          estado: 'armando',
+          nombre_adulto: nombreAdulto,
+          whatsapp_adulto: whatsappAdulto,
+          nombre_nino: nombreNino,
+          presupuesto_max: presupuestoMax,
+          items: [],
+          total_actual: 0,
+          mensaje_nino: '',
+          creado_en: serverTimestamp()
+        });
+
+        const baseUrl = window.location.href.replace(/\/registro\/?.*$/, '');
+        const linkMagico = `${baseUrl}/carta/?id=${cartaId}`;
+
+        document.getElementById('formRegistro').style.display = 'none';
+        document.getElementById('lblNino').textContent = nombreNino;
+        document.getElementById('urlGenerada').textContent = linkMagico;
+        document.getElementById('btnAbrirCarta').href = linkMagico;
+        document.getElementById('panelResultado').style.display = 'block';
+
+        document.getElementById('btnCopiar').onclick = () => {
+          navigator.clipboard.writeText(linkMagico);
+          document.getElementById('btnCopiar').textContent = '¡Enlace copiado! ✓';
+        };
+      } catch (err) {
+        alert('Ocurrió un error al crear la carta: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Generar Enlace Mágico ✨';
+      }
+    });
+  </script>
+</body>
+</html>
