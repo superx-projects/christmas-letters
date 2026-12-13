@@ -26,18 +26,34 @@
       <section class="catalog-card">
         <input type="text" id="searchInput" class="search-input" placeholder="🔍 Escribí qué te gustaría pedir (ej: manga, Goku, Batman, Pokémon)...">
 
-        <!-- Minijuego navideño durante la carga del catálogo -->
+        <!-- Minijuego navideño de duendes con barra de progreso -->
         <div id="duendesLoaderBox" class="duendes-box" style="display:none;">
           <div class="duendes-header">
             <div>
               <h3 class="duendes-titulo">¡Atrapá los duendes de Santa!</h3>
-              <p class="duendes-subtitulo">Tocá o hacé clic en cada duende mientras cargan los regalos.</p>
+              <p class="duendes-subtitulo" id="duendesSubtitulo">Los duendes están armando el catálogo de regalos...</p>
             </div>
             <div class="duendes-score-panel">
               <span>Atrapados: <strong id="duendesScore">0</strong></span>
             </div>
           </div>
+
+          <div class="carga-progreso-wrap">
+            <div class="carga-progreso-info">
+              <span id="cargaEstadoTexto">Preparando regalos en el taller...</span>
+              <strong id="cargaPorcentajeTexto">0%</strong>
+            </div>
+            <div class="carga-progreso-bar">
+              <div class="carga-progreso-fill" id="cargaProgresoFill"></div>
+            </div>
+          </div>
+
           <div id="duendesArena" class="duendes-arena" aria-label="Minijuego navideño de atrapar duendes"></div>
+
+          <div id="duendesListoBanner" class="duendes-listo-banner" style="display:none;">
+            <span>🛷 ¡Ya están todos los regalos listos para cargar en el trineo!</span>
+            <button type="button" id="btnIrAlTrineo" class="btn-ir-trineo">Llenar el trineo ✨</button>
+          </div>
         </div>
 
         <div class="products-grid" id="productsGrid">

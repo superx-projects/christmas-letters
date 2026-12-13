@@ -121,11 +121,14 @@
         let tel = String(c.whatsapp_adulto || '').replace(/\D/g, '');
         if (!tel.startsWith('54')) tel = '549' + tel;
 
-        const textoWa = encodeURIComponent(
-          `¡Hola ${c.nombre_adulto}! 🎅✨ Te escribimos de *SUPER X*.\n\n` +
-          `*${c.nombre_nino}* ya envió su Carta a Papá Noel dentro del presupuesto que configuraste ($${Number(c.total_actual).toLocaleString('es-AR')} de $${Number(c.presupuesto_max).toLocaleString('es-AR')}).\n\n` +
-          `Te dejamos el enlace directo con todos los regalos ya cargados en el carrito por si querés completar la compra:\n${linkTienda}`
-        );
+        const emojiPapaNoel = '\uD83C\uDF85'; // 🎅
+		const emojiBrillos = '\u2728';   // ✨
+
+		const textoWa = encodeURIComponent(
+			`¡Hola ${c.nombre_adulto}! ${emojiPapaNoel}${emojiBrillos} Te escribimos de *SUPER X*.\n\n` +
+			`*${c.nombre_nino}* ya envió su Carta a Papá Noel dentro del presupuesto que configuraste ($${Number(c.total_actual).toLocaleString('es-AR')} de $${Number(c.presupuesto_max).toLocaleString('es-AR')}).\n\n` +
+			`Te dejamos el enlace directo con todos los regalos ya cargados en el carrito por si querés completar la compra:\n${linkTienda}`
+		);
 
         const card = document.createElement('div');
         card.className = 'card';

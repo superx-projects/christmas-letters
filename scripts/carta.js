@@ -15,12 +15,16 @@ let cartaData = null;
 let catalogo = [];
 let seleccionados = [];
 
-// Estado del minijuego de duendes
+// Estado del minijuego de duendes y barra de progreso
 let puntosDuendes = 0;
 let juegoActivo = false;
 let spawnTimer = null;
 let animFrame = null;
 let duendes = [];
+
+let progresoTimer = null;
+let progresoActual = 0;
+let productosPendientes = null;
 
 function mostrarPop(x, y, texto) {
   const arenaEl = document.getElementById('duendesArena');
@@ -116,15 +120,66 @@ function actualizarDuendes() {
   animFrame = requestAnimationFrame(actualizarDuendes);
 }
 
+function setProgresoCarga(pct, textoEstado) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  progresoActual = clamped;
+
+  const fillEl = document.getElementById('cargaProgresoFill');
+  const pctEl = document.getElementById('cargaPorcentajeTexto');
+  const txtEl = document.getElementById('cargaEstadoTexto');
+
+  if (fillEl) fillEl.style.width = `${clamped}%`;
+  if (pctEl) pctEl.textContent = `${clamped}%`;
+  if (txtEl && textoEstado) txtEl.textContent = textoEstado;
+}
+
+function iniciarSimulacionProgreso() {
+  detenerSimulacionProgreso();
+  setProgresoCarga(8, 'Consultando el taller de Santa...');
+
+  progresoTimer = setInterval(() => {
+    if (progresoActual < 88) {
+      const paso = progresoActual < 45 ? 7 : 3;
+      setProgresoCarga(progresoActual + paso, 'Trayendo regalos desde el Polo Norte...');
+    }
+  }, 900);
+}
+
+function detenerSimulacionProgreso() {
+  if (progresoTimer) {
+    clearInterval(progresoTimer);
+    progresoTimer = null;
+  }
+}
+
+function marcarTrineoListo(lista) {
+  detenerSimulacionProgreso();
+  productosPendientes = lista;
+  setProgresoCarga(100, '¡Todos los regalos llegaron al taller!');
+
+  const bannerEl = document.getElementById('duendesListoBanner');
+  if (bannerEl) {
+    bannerEl.style.display = 'flex';
+  }
+}
+
+function entrarALlenarTrineo() {
+  const lista = Array.isArray(productosPendientes) ? productosPendientes : catalogo;
+  detenerMinijuego();
+  renderCatalogo(lista.slice(0, 40));
+}
+
 function iniciarMinijuego() {
   const boxEl = document.getElementById('duendesLoaderBox');
   const arenaEl = document.getElementById('duendesArena');
   const scoreEl = document.getElementById('duendesScore');
+  const bannerEl = document.getElementById('duendesListoBanner');
   if (!boxEl || !arenaEl || juegoActivo) return;
 
   juegoActivo = true;
   puntosDuendes = 0;
   if (scoreEl) scoreEl.textContent = '0';
+  if (bannerEl) bannerEl.style.display = 'none';
   arenaEl.innerHTML = '';
   duendes = [];
   boxEl.style.display = 'block';
@@ -139,6 +194,7 @@ function iniciarMinijuego() {
 
 function detenerMinijuego() {
   juegoActivo = false;
+  detenerSimulacionProgreso();
   if (spawnTimer) {
     clearInterval(spawnTimer);
     spawnTimer = null;
@@ -148,6 +204,8 @@ function detenerMinijuego() {
     animFrame = null;
   }
   const boxEl = document.getElementById('duendesLoaderBox');
+  const bannerEl = document.getElementById('duendesListoBanner');
+  if (bannerEl) bannerEl.style.display = 'none';
   if (boxEl) boxEl.style.display = 'none';
 }
 
@@ -208,13 +266,16 @@ async function cargarCatalogo() {
 
   if (cache && cache.vigente) {
     catalogo = cache.productos;
+    productosPendientes = catalogo;
     detenerMinijuego();
     renderCatalogo(catalogo.slice(0, 40));
     return;
   }
 
   grid.innerHTML = '';
+  productosPendientes = null;
   iniciarMinijuego();
+  iniciarSimulacionProgreso();
 
   try {
     const res = await fetch(APPS_SCRIPT_URL);
@@ -223,14 +284,14 @@ async function cargarCatalogo() {
     if (catalogo.length) {
       guardarCacheCatalogo(catalogo);
     }
-    detenerMinijuego();
-    renderCatalogo(catalogo.slice(0, 40));
+    marcarTrineoListo(catalogo);
   } catch (e) {
-    detenerMinijuego();
+    detenerSimulacionProgreso();
     if (cache && cache.productos && cache.productos.length) {
       catalogo = cache.productos;
-      renderCatalogo(catalogo.slice(0, 40));
+      marcarTrineoListo(catalogo);
     } else {
+      detenerMinijuego();
       grid.innerHTML =
         '<p style="color:#fca5a5;">No se pudo conectar con el taller. Recargá la página.</p>';
     }
@@ -384,6 +445,11 @@ function filtrarCatalogo() {
 }
 
 document.getElementById('searchInput').addEventListener('input', filtrarCatalogo);
+
+const btnIrTrineo = document.getElementById('btnIrAlTrineo');
+if (btnIrTrineo) {
+  btnIrTrineo.addEventListener('click', entrarALlenarTrineo);
+}
 
 document.getElementById('btnEnviarCarta').addEventListener('click', async () => {
   const btn = document.getElementById('btnEnviarCarta');
