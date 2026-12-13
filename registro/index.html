@@ -88,27 +88,33 @@
       font-weight: 700;
       font-size: 15px;
     }
+    .nota-envio {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 10px;
+      line-height: 1.4;
+    }
   </style>
 </head>
 <body>
   <div class="box">
-    <h1>🎅 Configuración secreta</h1>
-    <p class="sub">Completá estos datos antes de pasarle el celular o la compu al peque. El presupuesto nunca será visible en la carta.</p>
+    <h1>🎅 Configuración del trineo</h1>
+    <p class="sub">Completá estos datos antes de pasarle el dispositivo al peque. La configuración del trineo se guarda en secreto.</p>
 
     <form id="formRegistro">
-      <label>Tu nombre (Adulto responsable)</label>
+      <label>Tu nombre (quien prepara el trineo)</label>
       <input type="text" id="nombreAdulto" placeholder="Ej: Laura" required>
 
       <label>Tu WhatsApp (con código de área)</label>
       <input type="tel" id="whatsappAdulto" placeholder="Ej: 3425123456" required>
-      <div class="hint">Ahí te enviaremos el carrito armado cuando termine su carta.</div>
+      <div class="hint">Ahí te avisará Papá Noel cuando termine su carta para que puedas verla.</div>
 
       <label>Nombre del niño o niña</label>
       <input type="text" id="nombreNino" placeholder="Ej: Mateo" required>
 
-      <label>Presupuesto máximo ($ ARS)</label>
+      <label>Límite del saco mágico ($ ARS)</label>
       <input type="number" id="presupuestoMax" min="1000" step="100" placeholder="Ej: 45000" required>
-      <div class="hint">El trineo avisará mágicamente si el saco se vuelve demasiado pesado.</div>
+      <div class="hint">El trineo avisa si el saco se vuelve demasiado pesado para los renos.</div>
 
       <button type="submit" id="btnCrear">Generar Enlace Mágico ✨</button>
     </form>
@@ -118,16 +124,16 @@
       <div class="link-box" id="urlGenerada"></div>
       <button type="button" class="btn-sec" id="btnCopiar">Copiar enlace mágico</button>
       <a href="#" id="btnAbrirCarta" class="btn-open">Abrir la Carta ahora 🎄</a>
+      <div class="nota-envio">Compartí este enlace en el dispositivo donde el peque va a armar su carta.</div>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-	
-	import { firebaseConfig } from "../scripts/config.js";
+    import { firebaseConfig } from "../scripts/config.js";
 
-	const app = initializeApp(firebaseConfig);
+    const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
     function generarHash12() {
@@ -174,9 +180,13 @@
         document.getElementById('btnAbrirCarta').href = linkMagico;
         document.getElementById('panelResultado').style.display = 'block';
 
-        document.getElementById('btnCopiar').onclick = () => {
+        const btnCopiar = document.getElementById('btnCopiar');
+        btnCopiar.onclick = () => {
           navigator.clipboard.writeText(linkMagico);
-          document.getElementById('btnCopiar').textContent = '¡Enlace copiado! ✓';
+          btnCopiar.textContent = '¡Enlace copiado! ✓';
+          setTimeout(() => {
+            btnCopiar.textContent = 'Copiar enlace mágico';
+          }, 2000);
         };
       } catch (err) {
         alert('Ocurrió un error al crear la carta: ' + err.message);
