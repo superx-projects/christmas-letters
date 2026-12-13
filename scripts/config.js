@@ -7,4 +7,4 @@ export const firebaseConfig = {
   appId: "1:223708147822:web:707845d4afd487f7b7f67f"
 };
 
-export const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwgn93y67E3xUR0A6E3QElmP1WDesV6gG6EOwQtycbnbd0rkPu5N3rsgblQUWIJklQ/exec";
+export const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyigypSKq4ZpEXEqDrnOGRlVo_RGRscLKn_Iu0dCjZjYT28E2hP--nuiiVZSSib8xc/exec";
