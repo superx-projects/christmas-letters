@@ -129,6 +129,8 @@
 			`*${c.nombre_nino}* ya envió su Carta a Papá Noel dentro del presupuesto que configuraste ($${Number(c.total_actual).toLocaleString('es-AR')} de $${Number(c.presupuesto_max).toLocaleString('es-AR')}).\n\n` +
 			`Te dejamos el enlace directo con todos los regalos ya cargados en el carrito por si querés completar la compra:\n${linkTienda}`
 		);
+		
+		const linkWa = `https://api.whatsapp.com/send?phone=${tel}&text=${textoWa}`;
 
         const card = document.createElement('div');
         card.className = 'card';
@@ -147,7 +149,7 @@
             ${(c.items || []).map(i => `<li>${i.titulo} (x${i.cantidad}) — $${Number(i.precio * i.cantidad).toLocaleString('es-AR')}</li>`).join('')}
           </ul>
           <div class="actions">
-            <a class="btn-wa" href="https://wa.me/${tel}?text=${textoWa}" target="_blank">📲 Enviar carrito por WhatsApp</a>
+            <a class="btn-wa" href="${linkWa}" target="_blank">📲 Enviar carrito por WhatsApp</a>
             <button class="btn-copy" data-link="${linkTienda}">Copiar link de carrito</button>
             <button class="btn-done" data-id="${id}">Marcar como Link Enviado ✓</button>
           </div>
