@@ -445,6 +445,8 @@
       } else {
         seleccionados.push({
           id: prod.id,
+		  tn_product_id: prod.tn_product_id || prod.id,
+		  variantes: Array.isArray(prod.variantes) ? prod.variantes : [],
           titulo: prod.titulo,
           precio: prod.precio,
           imagen: prod.imagen,
